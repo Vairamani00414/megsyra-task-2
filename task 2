@@ -1,0 +1,100 @@
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T2: Onboarding, Authentication & Role-Based Flow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 20px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .topbar h1 { font-size: 21px; }
+    .muted { font-size: 13px; color: #64748b; }
+    .pill { background: #dbeafe; color: #1d4ed8; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill.green { background: #dcfce7; color: #15803d; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #e2e8f0; background: #f8fafc; padding: 11px 12px; border-radius: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .done { background: #dcfce7; color: #15803d; }
+    .pending { background: #fef3c7; color: #b45309; }
+    .steps { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .step-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e2e8f0; color: #475569; border: none; cursor: pointer; }
+    .step-pill.active { background: #2563eb; color: #fff; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn.sec { background: #475569; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>T2: Onboarding, Authentication & Role-Based Flow</h1>
+        <p class="muted">Main Output: Complete user access flow</p>
+      </div>
+      <span class="pill green">26T-M2-AD • T2</span>
+    </header>
+    <section id="pageContent"></section>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const state = {
+      user: { name: "Vairamani J", id: "312825205115", role: "Intern" },
+      t2Step: 0
+    };
+
+    const pageContent = document.getElementById("pageContent");
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function render() {
+      const steps = [
+        { title: "1. Welcome", desc: "Explore tasks, deadlines, and mentor updates inside Megthiran Companion." },
+        { title: "2. Authenticated", desc: `Signed in as ${state.user.name} (${state.user.id}).` },
+        { title: "3. Role Access", desc: `Role active: ${state.user.role} permissions loaded.` }
+      ];
+      const isIntern = state.user.role === "Intern";
+
+      pageContent.innerHTML = `
+        <div class="card">
+          <h3>Onboarding Flow</h3>
+          <div class="steps">
+            ${steps.map((s, i) => `<button class="step-pill ${state.t2Step === i ? "active" : ""}" onclick="setT2Step(${i})">${s.title}</button>`).join("")}
+          </div>
+          <div class="row"><div><strong>${steps[state.t2Step].title}</strong><div class="muted">${steps[state.t2Step].desc}</div></div></div>
+          <div class="btn-row">
+            <button class="btn sm sec" onclick="switchRole()">Switch Role (${isIntern ? "Mentor" : "Intern"})</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Role-Based Access Control (RBAC) Matrix</h3>
+          <div class="row"><span>View Tasks & Requirements</span><span class="badge done">Intern & Mentor</span></div>
+          <div class="row"><span>Add / Complete Personal Tasks</span><span class="badge ${isIntern ? "done" : "pending"}">${isIntern ? "Allowed" : "Read-only"}</span></div>
+          <div class="row"><span>Post Mentor Reviews & Feedback</span><span class="badge ${!isIntern ? "done" : "pending"}">${!isIntern ? "Allowed" : "Mentor Only"}</span></div>
+          <div style="margin-top:12px;"><span class="pill green">Output Verified: Complete user access flow</span></div>
+        </div>
+      `;
+    }
+
+    window.setT2Step = (step) => { state.t2Step = step; render(); };
+    window.switchRole = () => {
+      state.user.role = state.user.role === "Intern" ? "Mentor" : "Intern";
+      render();
+      showToast(`Switched role to ${state.user.role}`);
+    };
+    render();
+  </script>
+</body>
+</html>
